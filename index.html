@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<!-- ==============================================================================
+  Program: index.html
+  Programmer: Ethan-da-Tech-Wizard
+  Last Modified: November 21, 2026
+  Purpose: Universal Schema & Data Converter - Interactive Browser Studio.
+           Drag-and-drop file/folder import, paste-box auto-detection, and
+           instant multi-target code generation (JSON Schema, TypeScript, Pydantic,
+           YAML, CSV, XML).
+============================================================================== -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universal Schema & Data Converter | Studio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon">⚡</div>
+        <div>
+          <h1 class="brand-title">Universal Schema Converter <span class="brand-badge">Studio</span></h1>
+          <p class="tagline">Convert any file, folder, or raw data into schemas, typed models, and data formats instantly.</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="meta-pill">Zero Server Calls</span>
+        <span class="meta-pill">100% Offline Safe</span>
+        <span class="meta-pill">Multi-Target Output</span>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main class="converter-grid">
+      <!-- Input Panel -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>Input Payload</span>
+          <div class="output-actions">
+            <button id="btn-sample" class="btn-action" title="Load sample dataset">✨ Load Sample</button>
+            <button id="btn-clear" class="btn-action" title="Clear inputs">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <!-- File/Folder Dropzone -->
+        <div id="dropzone" class="dropzone">
+          <div class="dropzone-icon">📁</div>
+          <div class="dropzone-title">Drag & drop files or folders here</div>
+          <div class="dropzone-hint">Supports .json, .csv, .tsv, .yaml, .xml, .txt — or click to browse</div>
+          <input type="file" id="file-input" class="file-input" multiple accept=".json,.csv,.tsv,.yaml,.yml,.xml,.txt">
+          <input type="file" id="folder-input" class="file-input" webkitdirectory directory multiple>
+        </div>
+
+        <div id="file-pills" class="file-pills"></div>
+
+        <!-- Raw Textarea Editor -->
+        <div class="editor-container">
+          <textarea id="raw-input" class="code-textarea" placeholder="Or type / paste your data directly here (JSON, CSV, YAML, XML)..."></textarea>
+        </div>
+
+        <div class="stats-bar">
+          <span id="input-stat">Input: 0 KB</span>
+          <span id="format-stat">Detected: NONE</span>
+        </div>
+      </section>
+
+      <!-- Output Panel -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>Target Generation</span>
+          <div class="output-actions">
+            <button id="btn-copy" class="btn-action" title="Copy to clipboard">📋 Copy</button>
+            <button id="btn-download" class="btn-action" title="Download converted file">💾 Download</button>
+          </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="controls-bar" style="margin-top: 0; margin-bottom: 14px;">
+          <div class="control-group">
+            <label for="target-format" style="font-size: 0.85rem; color: var(--text-secondary);">Convert to:</label>
+            <select id="target-format" class="select-custom">
+              <option value="json-schema" selected>JSON Schema (Draft-07)</option>
+              <option value="typescript">TypeScript Interfaces</option>
+              <option value="pydantic">Python Pydantic V2 Models</option>
+              <option value="yaml">Formatted YAML</option>
+              <option value="json-pretty">Formatted JSON (Indented)</option>
+              <option value="json-min">Minified JSON</option>
+              <option value="csv">CSV Tabular Table</option>
+              <option value="xml">XML Document</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label class="toggle-label">
+              <input type="checkbox" id="strict-mode">
+              <span>Strict Mode (Required)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Output Code Display -->
+        <div class="editor-container">
+          <textarea id="raw-output" class="code-textarea" placeholder="Converted schema or code will appear here..." readonly></textarea>
+        </div>
+
+        <div class="stats-bar" style="justify-content: space-between; align-items: center;">
+          <span id="output-stat">Output: 0 KB</span>
+          <button id="btn-convert" class="btn-convert">
+            <span>⚡ Convert Now</span>
+            <small style="opacity: 0.8; font-size: 0.75rem;">(Cmd+Enter)</small>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast">Action completed!</div>
+  <script src="app.js"></script>
+</body>
+</html>
