@@ -13,9 +13,66 @@ import json
 import re
 import logging
 from typing import Any, Dict, List, Union, Optional
-# GenSON does the actual inference: it merges many sample objects into one
-# JSON Schema. This module only prepares input and post-processes the result.
-from genson import SchemaBuilder
+# GenSON does the actual inference when available: it merges many sample objects into one
+# JSON Schema. When GenSON is not installed, a pure-Python fallback builder is provided
+# so the engine operates with zero external dependencies.
+try:
+    from genson import SchemaBuilder
+except ImportError:
+    class SchemaBuilder:
+        """Lightweight pure-Python fallback SchemaBuilder when GenSON is not installed."""
+        def __init__(self):
+            self._schema = None
+
+        def add_object(self, obj):
+            inferred = self._infer(obj)
+            if self._schema is None:
+                self._schema = inferred
+            else:
+                self._merge(self._schema, inferred)
+
+        def _infer(self, val):
+            if isinstance(val, dict):
+                props = {k: self._infer(v) for k, v in val.items()}
+                return {"type": "object", "properties": props}
+            elif isinstance(val, list):
+                if not val:
+                    return {"type": "array"}
+                item_schema = self._infer(val[0])
+                for item in val[1:]:
+                    self._merge(item_schema, self._infer(item))
+                return {"type": "array", "items": item_schema}
+            elif isinstance(val, bool):
+                return {"type": "boolean"}
+            elif isinstance(val, int):
+                return {"type": "integer"}
+            elif isinstance(val, float):
+                return {"type": "number"}
+            elif isinstance(val, str):
+                return {"type": "string"}
+            elif val is None:
+                return {"type": "null"}
+            return {"type": "string"}
+
+        def _merge(self, base, other):
+            if not isinstance(base, dict) or not isinstance(other, dict):
+                return
+            if base.get("type") == "object" and other.get("type") == "object":
+                base_props = base.setdefault("properties", {})
+                for k, v in other.get("properties", {}).items():
+                    if k not in base_props:
+                        base_props[k] = v
+                    else:
+                        self._merge(base_props[k], v)
+
+        def to_schema(self):
+            schema = {
+                "$schema": "http://json-schema.org/schema#",
+                "type": "object"
+            }
+            if self._schema:
+                schema.update(self._schema)
+            return schema
 
 # Configure module-level logger for schema inference diagnostics
 logger = logging.getLogger(__name__)
