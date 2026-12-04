@@ -7,8 +7,18 @@
 #          and strict mode required field enforcement.
 # ==============================================================================
 
+import os
+import tempfile
 import unittest
 from core.engine import SchemaEngine
+
+try:
+    import xmltodict  # noqa: F401
+    from core.parsers.xml_parser import XMLParser
+    HAS_XMLTODICT = True
+except ImportError:
+    XMLParser = None
+    HAS_XMLTODICT = False
 
 
 class TestSchemaEngine(unittest.TestCase):
@@ -63,6 +73,46 @@ class TestSchemaEngine(unittest.TestCase):
         self.assertIn('id', schema['properties'])
         self.assertIn('role', schema['properties'])
         self.assertIn('active', schema['properties'])
+
+    @unittest.skipUnless(HAS_XMLTODICT, "xmltodict is not installed")
+    def test_xml_parser_normal_and_xxe_blocked(self):
+        """
+        Verifies that XMLParser parses valid XML documents normally and
+        safely rejects XXE payloads with DOCTYPE/ENTITY declarations.
+        """
+        parser = XMLParser()
+
+        # 1. Normal XML parsing should succeed
+        sample_xml = os.path.join(
+            os.path.dirname(__file__), "samples", "test.xml"
+        )
+        parsed = parser.parse(sample_xml)
+        self.assertIsInstance(parsed, dict)
+        self.assertIn("root", parsed)
+        self.assertEqual(
+            parsed["root"]["company"]["@name"], "TechCorp"
+        )
+
+        # 2. XXE payload with DTD/ENTITY declaration must be rejected
+        xxe_payload = (
+            '<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<!DOCTYPE foo [\n'
+            '  <!ENTITY xxe SYSTEM "file:///etc/passwd">\n'
+            ']>\n'
+            '<root><secret>&xxe;</secret></root>\n'
+        )
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".xml", encoding="utf-8", delete=False
+        ) as tmp:
+            tmp.write(xxe_payload)
+            tmp_path = tmp.name
+
+        try:
+            with self.assertRaises(ValueError):
+                parser.parse(tmp_path)
+        finally:
+            if os.path.exists(tmp_path):
+                os.remove(tmp_path)
 
 
 # Backwards compatibility with pytest function runners

@@ -83,11 +83,22 @@
   }
 
   function renderFilePills() {
-    filePills.innerHTML = "";
+    filePills.textContent = "";
     uploadedFiles.slice(0, 8).forEach((f, idx) => {
       const pill = document.createElement("div");
       pill.className = "file-pill";
-      pill.innerHTML = `<span>📄 ${f.name}</span> <span class="file-pill-remove" data-idx="${idx}">✕</span>`;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = "📄 " + f.name;
+
+      const removeSpan = document.createElement("span");
+      removeSpan.className = "file-pill-remove";
+      removeSpan.dataset.idx = String(idx);
+      removeSpan.textContent = "✕";
+
+      pill.appendChild(nameSpan);
+      pill.appendChild(document.createTextNode(" "));
+      pill.appendChild(removeSpan);
       filePills.appendChild(pill);
     });
     if (uploadedFiles.length > 8) {
@@ -130,7 +141,7 @@
     };
     rawInput.value = JSON.stringify(sampleData, null, 2);
     uploadedFiles = [];
-    filePills.innerHTML = "";
+    filePills.textContent = "";
     updateStats();
     showToast("Sample loaded! Click 'Convert Now'");
   });
@@ -139,7 +150,7 @@
     rawInput.value = "";
     rawOutput.value = "";
     uploadedFiles = [];
-    filePills.innerHTML = "";
+    filePills.textContent = "";
     updateStats();
   });
 
