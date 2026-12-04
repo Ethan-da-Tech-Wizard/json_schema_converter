@@ -1,11 +1,23 @@
 # Universal JSON Schema & Data Converter Studio
 
-> Convert any file, folder, or raw data into schemas, typed models, and data formats instantly. Available via interactive web studio, zero-dependency CLI, and VS Code extension.
+[![Release v1.0.0](https://img.shields.io/badge/release-v1.0.0-2ea44f?style=flat-square)](https://github.com/Ethan-da-Tech-Wizard/json_schema_converter/releases)
+[![Unit Tests](https://img.shields.io/badge/tests-6%20passing-brightgreen?style=flat-square)](tests/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+
+> Convert any file, folder, or raw data into JSON Schemas, TypeScript interfaces, Pydantic V2 models, YAML, CSV, or XML in seconds — completely offline via Web Studio, Python CLI, or VS Code extension.
 
 **Status:** Production Developer Tool & Web Studio  
 **Built with:** Python, Vanilla ES6+ HTML5/CSS3, TypeScript, VS Code
 
 [Project guide](docs/PROJECT_GUIDE.md) · [Every file explained](docs/FILE_GUIDE.md) · [Licenses and dependencies](docs/LICENSE_REVIEW.md)
+
+---
+
+## Verified Real Run
+
+Verified locally with the full `unittest` suite (6/6 passing) and real CLI schema generation against the included sample CSV (`--strict`) and JSON fixtures:
+
+![Verified Real CLI and Unit Test Run](docs/assets/verified-run.png)
 
 ---
 
