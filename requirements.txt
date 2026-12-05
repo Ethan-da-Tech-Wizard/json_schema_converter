@@ -1,4 +1,4 @@
-genson>=1.2.2
+genson>=1.4.0
 pandas>=3.1.2
 xmltodict>=0.13.0
 defusedxml>=0.7.1
